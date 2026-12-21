@@ -474,6 +474,7 @@ export default function App() {
                 onClick={(e) => e.preventDefault()}
               >
                 <CalendarDays size={12} />
+                <span>SAVE THE DATE</span>
               </a>
             </div>
           </motion.div>
@@ -523,6 +524,7 @@ export default function App() {
                 onClick={(e) => e.preventDefault()}
               >
                 <MapPin size={12} />
+                <span>DISPLAY LOCATION</span>
               </a>
             </div>
           </motion.div>
