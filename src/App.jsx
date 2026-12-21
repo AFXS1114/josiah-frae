@@ -622,7 +622,16 @@ export default function App() {
 
         <footer>
           <b>{invitation.monogram}</b>
-          <span>MADE WITH LOVE</span>
+          <span className="footer-credit">
+            <span>MADE WITH LOVE</span>
+            <a
+              href="https://www.facebook.com/parakapeako"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              tito_avin
+            </a>
+          </span>
         </footer>
       </section>
     </main>
