@@ -1,5 +1,5 @@
 // PWA Service Worker for Josiah Christening Invitation
-const CACHE_NAME = 'josiah-christening-v2';
+const CACHE_NAME = 'josiah-christening-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -37,6 +37,17 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never intercept Vite dev server modules, HMR requests, or dependency prebundles
+  if (
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.searchParams.has('v') ||
+    url.searchParams.has('t')
+  ) {
+    return;
+  }
 
   if (request.mode === 'navigate') {
     e.respondWith(

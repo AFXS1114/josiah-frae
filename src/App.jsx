@@ -12,7 +12,10 @@ import {
   Heart,
   MapPin,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import bgMusic from './assets/sleeping-baby.mp3';
 import { invitation, photoSlots } from './data/invitation';
 import PhotoFrame from './components/PhotoFrame';
 import { initMapLinks } from './utils/mapUtils';
@@ -49,6 +52,77 @@ export default function App() {
   const [notifyStatus, setNotifyStatus] = React.useState('');
   const [installPrompt, setInstallPrompt] = React.useState(null);
   const [isStandalone, setIsStandalone] = React.useState(false);
+  const [isPlaying, setIsPlaying] = React.useState(false);
+  const audioRef = React.useRef(null);
+  const userPausedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = 0.25;
+
+    const tryPlay = () => {
+      if (userPausedRef.current || !audio.paused) return;
+      audio.volume = 0.25;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            setIsPlaying(true);
+            cleanupListeners();
+          })
+          .catch(() => {
+            setIsPlaying(false);
+          });
+      }
+    };
+
+    const handleFirstInteraction = (e) => {
+      if (e.target?.closest?.('.music-toggle')) return;
+      tryPlay();
+    };
+
+    const cleanupListeners = () => {
+      audio.removeEventListener('canplay', tryPlay);
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('pointerup', handleFirstInteraction);
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+    };
+
+    tryPlay();
+    audio.addEventListener('canplay', tryPlay);
+    window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    window.addEventListener('pointerup', handleFirstInteraction, { passive: true });
+    window.addEventListener('click', handleFirstInteraction, { passive: true });
+    window.addEventListener('touchstart', handleFirstInteraction, { passive: true });
+    window.addEventListener('keydown', handleFirstInteraction);
+
+    return () => {
+      cleanupListeners();
+      audio.pause();
+    };
+  }, []);
+
+  const handleToggleMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (audio.paused) {
+      userPausedRef.current = false;
+      audio.volume = 0.25;
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    } else {
+      userPausedRef.current = true;
+      audio.pause();
+      setIsPlaying(false);
+    }
+  };
 
   React.useEffect(() => {
     window.invitation = invitation;
@@ -115,6 +189,17 @@ export default function App() {
 
   return (
     <main className="page">
+      <audio ref={audioRef} src={bgMusic} autoPlay loop preload="auto" playsInline />
+      <button
+        type="button"
+        className={`music-toggle ${isPlaying ? 'is-playing' : ''}`}
+        onClick={handleToggleMusic}
+        aria-label={isPlaying ? 'Pause background music' : 'Play background music'}
+        title={isPlaying ? 'Pause music' : 'Play music'}
+      >
+        {isPlaying ? <Volume2 size={16} /> : <VolumeX size={16} />}
+        <span>{isPlaying ? 'Music On' : 'Play Music'}</span>
+      </button>
       <header className="topbar">
         <a className="monogram" href="#top">
           {invitation.monogram}
